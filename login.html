@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahyadri FinOps • Enterprise Invoice AI Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body {
+            background-color: #07090f;
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.22), transparent 42%),
+                radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.16), transparent 42%),
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-shell {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            width: 1000px;
+            max-width: 100%;
+            background: #0f1320;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(99, 102, 241, 0.15);
+        }
+        .brand-side {
+            padding: 48px;
+            background: linear-gradient(150deg, #131829 0%, #0b0e17 100%);
+            border-right: 1px solid rgba(148, 163, 184, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .logo-row { display: flex; align-items: center; gap: 12px; }
+        .hex-badge {
+            width: 40px; height: 40px; border-radius: 11px;
+            background: linear-gradient(135deg, #6366f1, #38bdf8);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.15rem; color: #fff;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+        .logo-row h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.03em; }
+        .logo-row span { font-size: 0.74rem; color: #8b9bb4; display: block; }
+
+        .tag-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            margin-top: 32px; padding: 6px 14px; border-radius: 999px;
+            background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.35);
+            color: #a5b4fc; font-size: 0.76rem; font-weight: 600; width: fit-content;
+        }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+        .brand-side h1 {
+            font-size: 2.15rem; font-weight: 700; line-height: 1.2; margin-top: 18px;
+            background: linear-gradient(90deg, #ffffff, #a5b4fc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .brand-side p { color: #8b9bb4; font-size: 0.92rem; line-height: 1.6; margin-top: 14px; }
+
+        .stats-mini {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px;
+        }
+        .s-box {
+            background: #07090f; border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 10px; padding: 12px;
+        }
+        .s-box small { display: block; font-size: 0.68rem; color: #8b9bb4; text-transform: uppercase; }
+        .s-box strong { display: block; margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: #38bdf8; }
+
+        .foot-note { font-size: 0.75rem; color: #64748b; margin-top: 28px; }
+
+        /* Right Form Side */
+        .form-side { padding: 48px; display: flex; flex-direction: column; justify-content: center; }
+        .form-side h3 { font-size: 1.45rem; font-weight: 700; }
+        .form-side .sub { color: #8b9bb4; font-size: 0.86rem; margin-top: 6px; margin-bottom: 26px; }
+
+        .field { margin-bottom: 18px; }
+        .field label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 7px; }
+        .pw-box { position: relative; }
+        .field input {
+            width: 100%; padding: 13px 15px; background: #07090f;
+            border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px;
+            color: #fff; font-size: 0.92rem; outline: none; transition: 0.2s;
+        }
+        .field input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); }
+        .toggle-btn {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: #131829; border: 1px solid rgba(148, 163, 184, 0.2);
+            color: #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; cursor: pointer;
+        }
+        .submit-btn {
+            width: 100%; padding: 13px; margin-top: 6px; border: none; border-radius: 10px;
+            background: linear-gradient(90deg, #6366f1 0%, #38bdf8 100%);
+            color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35); transition: 0.2s;
+        }
+        .submit-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+
+        .err-msg {
+            background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #fda4af; padding: 10px 14px; border-radius: 9px; font-size: 0.82rem; margin-bottom: 18px;
+        }
+        .demo-trigger {
+            margin-top: 24px; padding: 13px 15px; background: #07090f;
+            border: 1px dashed rgba(99, 102, 241, 0.45); border-radius: 12px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .demo-trigger:hover { background: rgba(99, 102, 241, 0.1); }
+        .demo-trigger strong { display: block; font-size: 0.78rem; color: #a5b4fc; margin-bottom: 4px; }
+        .demo-trigger code { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #e2e8f0; }
+
+        @media (max-width: 850px) {
+            .login-shell { grid-template-columns: 1fr; }
+            .brand-side { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <div class="brand-side">
+            <div>
+                <div class="logo-row">
+                    <div class="hex-badge">S</div>
+                    <div>
+                        <h2>SAHYADRI FINOPS</h2>
+                        <span>Enterprise Invoice AI Audit • FY 2026</span>
+                    </div>
+                </div>
+
+                <div class="tag-pill"><span class="live-dot"></span> GPT-6 LUNA + CHROMADB ONLINE</div>
+                <h1>Enterprise Invoice AI Audit</h1>
+                <p>Autonomous supplier invoice auditing, overdue risk tracking, and instant financial ledger intelligence for Sahyadri Manufacturing Pvt Ltd.</p>
+
+                <div class="stats-mini">
+                    <div class="s-box"><small>Invoices</small><strong>100 Pages</strong></div>
+                    <div class="s-box"><small>Total Ledger</small><strong>₹6.39M</strong></div>
+                    <div class="s-box"><small>Overdue</small><strong style="color:#f43f5e;">44 Bills</strong></div>
+                </div>
+            </div>
+            <div class="foot-note">Sahyadri Manufacturing Pvt Ltd • MIDC Pune, Maharashtra</div>
+        </div>
+
+        <div class="form-side">
+            <h3>Auditor Sign In</h3>
+            <p class="sub">Sign in to launch the Sahyadri FinOps Dashboard</p>
+
+            {% if error %}
+            <div class="err-msg">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="/login">
+                <div class="field">
+                    <label>Corporate Email</label>
+                    <input type="email" id="email" name="email" value="admin@sahyadri.com" required>
+                </div>
+                <div class="field">
+                    <label>Security Password</label>
+                    <div class="pw-box">
+                        <input type="password" id="password" name="password" value="Sahyadri@2026" required>
+                        <button type="button" class="toggle-btn" onclick="togglePw()">Show</button>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Access Dashboard →</button>
+            </form>
+
+            <div class="demo-trigger" onclick="fillDemo()">
+                <strong>🔑 Click to Auto-fill Demo Auditor Credentials:</strong>
+                <code>admin@sahyadri.com &nbsp;|&nbsp; Sahyadri@2026</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillDemo() {
+            document.getElementById("email").value = "admin@sahyadri.com";
+            document.getElementById("password").value = "Sahyadri@2026";
+        }
+        function togglePw() {
+            const pw = document.getElementById("password");
+            const btn = document.querySelector(".toggle-btn");
+            if (pw.type === "password") {
+                pw.type = "text";
+                btn.textContent = "Hide";
+            } else {
+                pw.type = "password";
+                btn.textContent = "Show";
+            }
+        }
+    </script>
+</body>
+</html>
