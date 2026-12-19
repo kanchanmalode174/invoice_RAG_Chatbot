@@ -1,0 +1,43 @@
+# Core GenAI Frameworks
+langchain
+langchain-community
+langchain-core
+# langgraph
+# crewai
+
+# LLM Providers
+ openai
+ langchain-huggingface
+
+# # Embeddings / NLP
+ transformers
+ sentence-transformers
+# tiktoken
+
+# PDF / Document Processing
+pymupdf
+pypdf
+#arxiv
+
+# # Vector Databases
+ faiss-cpu
+ chromadb
+
+# # API Framework
+# fastapi
+# uvicorn
+
+# Environment / Config
+  python-dotenv
+# pydantic
+
+# Utilities
+ pandas
+ numpy
+# requests
+# httpx
+
+# Notebook Support
+#jupyter
+#ipykernel
+Flask
