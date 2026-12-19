@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahyadri FinOps • Enterprise Invoice AI Audit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-obsidian: #07090f;
+            --bg-sidebar: #0b0e17;
+            --bg-panel: #0f1320;
+            --bg-card: #131829;
+            --border: rgba(148, 163, 184, 0.12);
+            --text-main: #f8fafc;
+            --text-muted: #8b9bb4;
+            --indigo: #6366f1;
+            --violet: #8b5cf6;
+            --cyan: #38bdf8;
+            --emerald: #10b981;
+            --rose: #f43f5e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-obsidian); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Left Sidebar */
+        aside {
+            width: 245px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 14px;
+        }
+        .brand-wrap {
+            display: flex; align-items: center; gap: 12px; padding: 2px 8px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo-hex {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #38bdf8);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.05rem; color: #fff;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+        }
+        .brand-wrap h2 { font-size: 0.96rem; font-weight: 700; letter-spacing: 0.03em; }
+        .brand-wrap span { font-size: 0.68rem; color: var(--text-muted); display: block; margin-top: 2px; }
+
+        .nav-list { margin-top: 18px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-btn {
+            background: transparent; border: 1px solid transparent; color: var(--text-muted);
+            padding: 10px 12px; border-radius: 9px; text-align: left; cursor: pointer;
+            font-size: 0.84rem; font-weight: 500; display: flex; align-items: center; gap: 10px;
+            transition: all 0.18s;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(56, 189, 248, 0.06));
+            border-color: rgba(99, 102, 241, 0.38);
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        .sidebar-bottom { border-top: 1px solid var(--border); padding-top: 14px; }
+        .auditor-mini { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; }
+        .avatar-circle {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4);
+            display: flex; align-items: center; justify-content: center; font-size: 0.82rem; color: #a5b4fc; font-weight: 700;
+        }
+        .auditor-mini small { display: block; font-size: 0.7rem; color: var(--text-muted); }
+        .auditor-mini strong { font-size: 0.82rem; color: #f1f5f9; }
+        .signout-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 9px; border-radius: 9px;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+            color: #cbd5e1; text-decoration: none; font-size: 0.82rem; font-weight: 500; transition: 0.2s;
+        }
+        .signout-btn:hover { border-color: var(--rose); color: #fda4af; background: rgba(244, 63, 94, 0.08); }
+
+        /* Main Shell */
+        main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* Top Utility Header */
+        header {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .global-search {
+            width: 380px; max-width: 100%;
+            background: var(--bg-obsidian); border: 1px solid var(--border);
+            border-radius: 9px; padding: 8px 14px; color: #fff; font-size: 0.83rem; outline: none;
+        }
+        .global-search:focus { border-color: var(--indigo); }
+        .top-pill {
+            background: var(--bg-card); border: 1px solid var(--border); color: #e2e8f0;
+            padding: 7px 13px; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; white-space: nowrap;
+        }
+        .top-pill:hover { border-color: var(--indigo); }
+        .online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+        /* 4 Gradient KPI Cards */
+        .kpi-grid {
+            padding: 16px 24px 12px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .kpi-card {
+            border-radius: 13px;
+            padding: 15px 18px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .kpi-indigo { background: linear-gradient(145deg, rgba(99, 102, 241, 0.16), var(--bg-card) 65%); border-color: rgba(99, 102, 241, 0.28); }
+        .kpi-cyan   { background: linear-gradient(145deg, rgba(56, 189, 248, 0.15), var(--bg-card) 65%); border-color: rgba(56, 189, 248, 0.25); }
+        .kpi-green  { background: linear-gradient(145deg, rgba(16, 185, 129, 0.15), var(--bg-card) 65%); border-color: rgba(16, 185, 129, 0.25); }
+        .kpi-rose   { background: linear-gradient(145deg, rgba(244, 63, 94, 0.16), var(--bg-card) 65%); border-color: rgba(244, 63, 94, 0.28); }
+
+        .kpi-card small { font-size: 0.76rem; color: var(--text-muted); display: block; }
+        .kpi-card .big-num { font-size: 1.32rem; font-weight: 700; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+        .kpi-card .sub-txt { font-size: 0.72rem; color: var(--text-muted); margin-top: 5px; display: block; }
+        .kpi-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+
+        /* Views */
+        .view-section { display: none; flex: 1; overflow: hidden; padding: 4px 24px 20px; }
+        .view-section.active { display: grid; }
+
+        /* Overview Split Layout */
+        #tab-overview { grid-template-columns: 1.32fr 1fr; gap: 18px; }
+
+        .card-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .panel-header {
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-header h3 { font-size: 0.96rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .reset-btn {
+            background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+            padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; cursor: pointer;
+        }
+        .reset-btn:hover { color: #fff; border-color: var(--indigo); }
+
+        /* Preset Prompt Boxes */
+        .preset-row {
+            padding: 12px 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(7, 9, 15, 0.45);
+        }
+        .preset-card {
+            background: var(--bg-card); border: 1px solid var(--border); color: #cbd5e1;
+            padding: 9px 11px; border-radius: 9px; font-size: 0.74rem; line-height: 1.35;
+            text-align: left; cursor: pointer; transition: 0.18s;
+        }
+        .preset-card:hover { border-color: var(--indigo); color: #fff; background: rgba(99, 102, 241, 0.12); }
+
+        /* Chat Stream */
+        #chat-stream {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .msg { max-width: 94%; padding: 13px 16px; border-radius: 12px; font-size: 0.86rem; line-height: 1.55; }
+        .msg.user {
+            align-self: flex-end;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #eef2ff;
+        }
+        .msg.bot {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            width: 100%;
+        }
+        .msg.bot table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.81rem; }
+        .msg.bot th, .msg.bot td { border: 1px solid rgba(148, 163, 184, 0.16); padding: 8px 10px; text-align: left; }
+        .msg.bot th { background: #0b0e17; color: #a5b4fc; font-weight: 600; }
+        .msg.bot tr:last-child { font-weight: 700; background: rgba(99, 102, 241, 0.08); }
+        .route-pill {
+            display: inline-block; margin-top: 8px; font-size: 0.72rem; color: #94a3b8;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Composer Footer */
+        .composer-bar {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-sidebar);
+            display: flex;
+            gap: 10px;
+        }
+        .composer-bar input {
+            flex: 1; background: var(--bg-obsidian); border: 1px solid var(--border);
+            color: #fff; padding: 11px 14px; border-radius: 9px; font-size: 0.86rem; outline: none;
+        }
+        .composer-bar input:focus { border-color: var(--indigo); }
+        .run-btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff; font-weight: 600; border: none; padding: 0 20px;
+            border-radius: 9px; cursor: pointer; font-size: 0.85rem;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+        .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Right Analytics Column */
+        .right-col { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+        .widget-card {
+            background: var(--bg-panel); border: 1px solid var(--border);
+            border-radius: 14px; padding: 15px 18px;
+        }
+        .widget-card h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: #f1f5f9; }
+        .bottom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
+
+        .alert-list { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 0.78rem; }
+        .alert-item { display: flex; gap: 9px; align-items: flex-start; line-height: 1.4; color: #cbd5e1; }
+        .dot-rose { width: 7px; height: 7px; border-radius: 50%; background: var(--rose); margin-top: 5px; flex-shrink: 0; }
+        .alert-item span { display: block; color: var(--text-muted); font-size: 0.73rem; }
+
+        /* Data Tables (Ledger, Suppliers, Risk, Logs) */
+        .scroll-area { overflow-y: auto; flex: 1; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+        .data-table th, .data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+        .data-table th { background: var(--bg-sidebar); position: sticky; top: 0; color: #a5b4fc; }
+        .badge-st { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+        .st-Paid { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+        .st-Overdue { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+        .st-Partially { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+        .st-Unpaid { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    </style>
+</head>
+<body>
+    <aside>
+        <div>
+            <div class="brand-wrap">
+                <div class="logo-hex">S</div>
+                <div>
+                    <h2>SAHYADRI FINOPS</h2>
+                    <span>Enterprise Invoice AI • FY 2026</span>
+                </div>
+            </div>
+
+            <div class="nav-list">
+                <button class="nav-btn active" onclick="openTab('overview', this)">⊞ Overview</button>
+                <button class="nav-btn" onclick="openTab('overview', this)">✨ AI Audit Copilot</button>
+                <button class="nav-btn" onclick="openTab('ledger', this)">📄 Invoice Ledger ({{ stats.total_invoices }})</button>
+                <button class="nav-btn" onclick="openTab('suppliers', this)">👥 Supplier Accounts</button>
+                <button class="nav-btn" onclick="openTab('analytics', this)">📈 Spend Analytics</button>
+                <button class="nav-btn" onclick="openTab('risk', this)">⚠️ Risk Alerts</button>
+                <button class="nav-btn" onclick="openTab('logs', this)">📋 Audit Logs</button>
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="auditor-mini">
+                <div class="avatar-circle">{{ stats.user[0] | upper }}</div>
+                <div>
+                    <small>Auditor Profile:</small>
+                    <strong>{{ stats.user.split('@')[0] | capitalize }}</strong>
+                </div>
+            </div>
+            <a href="/logout" class="signout-btn">↪ Sign Out</a>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <input type="text" class="global-search" id="live-search" placeholder="🔍 Search invoices, suppliers, or line items..." onkeyup="liveFilter()">
+            <div class="top-pill">FY 2026 Audit</div>
+            <button class="top-pill" onclick="exportOverdueCSV()">⬇ Export CSV</button>
+            <div class="top-pill"><span class="online-dot"></span> Auditor: {{ stats.user }}</div>
+        </header>
+
+        <!-- 4 Gradient KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-indigo">
+                <div>
+                    <small>Indexed Invoices</small>
+                    <div class="big-num">{{ stats.total_invoices }} Pages</div>
+                    <span class="sub-txt">100% verified documents</span>
+                </div>
+                <div class="kpi-icon" style="background:rgba(99,102,241,0.2); color:#a5b4fc;">📄</div>
+            </div>
+
+            <div class="kpi-card kpi-cyan">
+                <div>
+                    <small>Total Ledger Spend</small>
+                    <div class="big-num" style="color:var(--cyan);">{{ stats.total_spend }}</div>
+                    <span class="sub-txt">All 100 invoices</span>
+                </div>
+                <div class="kpi-icon" style="background:rgba(56,189,248,0.2); color:#7dd3fc;">$</div>
+            </div>
+
+            <div class="kpi-card kpi-green">
+                <div>
+                    <small>Settled / Paid</small>
+                    <div class="big-num" style="color:var(--emerald);">{{ stats.paid_amount }}</div>
+                    <span class="sub-txt">Cleared invoice volume</span>
+                </div>
+                <div class="kpi-icon" style="background:rgba(16,185,129,0.2); color:#34d399;">✓</div>
+            </div>
+
+            <div class="kpi-card kpi-rose">
+                <div>
+                    <small>Overdue Liability</small>
+                    <div class="big-num" style="color:var(--rose);">{{ stats.overdue_amount }}</div>
+                    <span class="sub-txt">{{ stats.overdue_count }} overdue bills</span>
+                </div>
+                <div class="kpi-icon" style="background:rgba(244,63,94,0.2); color:#fb7185;">⚠</div>
+            </div>
+        </div>
+
+        <!-- TAB 1: OVERVIEW (SPLIT COPILOT + CHARTS) -->
+        <section id="tab-overview" class="view-section active">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>✨ AI Invoice Audit Copilot</h3>
+                    <button class="reset-btn" onclick="resetChat()">↻ Reset Session</button>
+                </div>
+
+                <div class="preset-row">
+                    <button class="preset-card" onclick="runPreset(this.innerText)">What is the total Overdue amount by supplier across all 100 invoices?</button>
+                    <button class="preset-card" onclick="runPreset(this.innerText)">Show invoices with Dell 24in Monitor or SSD 1TB</button>
+                    <button class="preset-card" onclick="runPreset(this.innerText)">Compare spend by Category</button>
+                </div>
+
+                <div id="chat-stream">
+                    <div class="msg bot">
+                        Welcome! All <strong>100 supplier invoices</strong> are indexed and ready. Ask any question about overdue totals, supplier comparisons, GST rates, or line items.
+                    </div>
+                </div>
+
+                <div class="composer-bar">
+                    <input type="text" id="query-box" placeholder="Ask anything about overdue balances, suppliers, or line-item rates..." onkeypress="if(event.key==='Enter') sendAuditQuery()">
+                    <button class="run-btn" id="run-btn" onclick="sendAuditQuery()">Run Audit</button>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="widget-card">
+                    <h4>Overdue Liability by Supplier (INR)</h4>
+                    <canvas id="overdueGradientChart" height="150"></canvas>
+                </div>
+
+                <div class="bottom-pair">
+                    <div class="widget-card">
+                        <h4>Spend Share by Category</h4>
+                        <canvas id="categoryRingChart" height="185"></canvas>
+                    </div>
+
+                    <div class="widget-card">
+                        <h4>Critical Overdue Alerts</h4>
+                        <ul class="alert-list">
+                            {% for bill in stats.critical_actions %}
+                            <li class="alert-item">
+                                <span class="dot-rose"></span>
+                                <div>
+                                    <strong>{{ bill.Supplier }} ({{ bill.Invoice_No }})</strong>
+                                    <span>₹{{ "{:,.2f}".format(bill.Grand_Total_INR) }} Overdue</span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                            <li class="alert-item">
+                                <span class="dot-rose"></span>
+                                <div>
+                                    <strong>Action Required:</strong>
+                                    <span>Review 18% p.a. late interest on {{ stats.overdue_count }} invoices</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: INVOICE LEDGER (100) -->
+        <section id="tab-ledger" class="view-section" style="grid-template-columns: 1fr;">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>📄 Complete Supplier Invoice Ledger (100 Documents)</h3>
+                    <span style="font-size:0.78rem; color:var(--text-muted);">Type in top search bar to filter</span>
+                </div>
+                <div class="scroll-area">
+                    <table class="data-table" id="ledger-table">
+                        <thead>
+                            <tr>
+                                <th>Page</th>
+                                <th>Invoice No</th>
+                                <th>Supplier</th>
+                                <th>Category</th>
+                                <th>Invoice Date</th>
+                                <th>Due Date</th>
+                                <th>Grand Total (INR)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in stats.all_invoices %}
+                            <tr>
+                                <td>#{{ row.Page }}</td>
+                                <td style="font-family:'JetBrains Mono',monospace;">{{ row.Invoice_No }}</td>
+                                <td><strong>{{ row.Supplier }}</strong></td>
+                                <td>{{ row.Category }}</td>
+                                <td>{{ row.Invoice_Date }}</td>
+                                <td>{{ row.Due_Date }}</td>
+                                <td style="font-family:'JetBrains Mono',monospace;">₹{{ "{:,.2f}".format(row.Grand_Total_INR) }}</td>
+                                <td><span class="badge-st st-{{ row.Payment_Status.split(' ')[0] }}">{{ row.Payment_Status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SUPPLIER ACCOUNTS -->
+        <section id="tab-suppliers" class="view-section" style="grid-template-columns: 1fr;">
+            <div class="card-panel">
+                <div class="panel-header"><h3>👥 Supplier Overdue Ranking</h3></div>
+                <div class="scroll-area">
+                    <table class="data-table">
+                        <thead><tr><th>Rank</th><th>Supplier Name</th><th>Total Overdue Liability (INR)</th></tr></thead>
+                        <tbody id="sup-rank-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SPEND ANALYTICS -->
+        <section id="tab-analytics" class="view-section" style="grid-template-columns: 1fr;">
+            <div class="card-panel">
+                <div class="panel-header"><h3>📈 Category-Wise Spend Summary (All 100 Invoices)</h3></div>
+                <div class="scroll-area">
+                    <table class="data-table">
+                        <thead><tr><th>Category</th><th>Total Spend (INR)</th></tr></thead>
+                        <tbody id="cat-summary-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: RISK ALERTS (OVERDUE ONLY) -->
+        <section id="tab-risk" class="view-section" style="grid-template-columns: 1fr;">
+            <div class="card-panel">
+                <div class="panel-header"><h3>⚠️ Overdue Risk Register ({{ stats.overdue_count }} Bills)</h3></div>
+                <div class="scroll-area">
+                    <table class="data-table">
+                        <thead><tr><th>Invoice No</th><th>Supplier</th><th>Due Date</th><th>Overdue Amount (INR)</th><th>Page</th></tr></thead>
+                        <tbody>
+                            {% for row in stats.all_invoices if row.Payment_Status == 'Overdue' %}
+                            <tr>
+                                <td style="font-family:'JetBrains Mono',monospace;">{{ row.Invoice_No }}</td>
+                                <td><strong>{{ row.Supplier }}</strong></td>
+                                <td>{{ row.Due_Date }}</td>
+                                <td style="font-family:'JetBrains Mono',monospace; color:var(--rose);">₹{{ "{:,.2f}".format(row.Grand_Total_INR) }}</td>
+                                <td>Page {{ row.Page }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: AUDIT LOGS -->
+        <section id="tab-logs" class="view-section" style="grid-template-columns: 1fr;">
+            <div class="card-panel">
+                <div class="panel-header"><h3>📋 Session Audit Query Logs</h3></div>
+                <div class="scroll-area">
+                    <table class="data-table">
+                        <thead><tr><th>Timestamp</th><th>Auditor</th><th>Query Asked</th><th>Execution Route</th></tr></thead>
+                        <tbody id="audit-log-body">
+                            <tr>
+                                <td style="font-family:'JetBrains Mono',monospace;">Session Start</td>
+                                <td>{{ stats.user }}</td>
+                                <td>Indexed 100 pages from test_supplier_invoices_100.pdf</td>
+                                <td>ChromaDB + Pandas Ready</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const shortSuppliers = {{ stats.chart_suppliers | tojson }};
+        const fullSuppliers = {{ stats.full_suppliers | tojson }};
+        const topOverdueVals = {{ stats.chart_overdue_vals | tojson }};
+        const allOverdueVals = {{ stats.all_overdue_vals | tojson }};
+        const categories = {{ stats.chart_categories | tojson }};
+        const categoryVals = {{ stats.chart_category_vals | tojson }};
+
+        function openTab(tabName, btn) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function runPreset(text) {
+            document.getElementById('query-box').value = text;
+            sendAuditQuery();
+        }
+
+        function resetChat() {
+            document.getElementById('chat-stream').innerHTML = `<div class="msg bot">Session reset. Ask a new question about your 100 invoices.</div>`;
+        }
+
+        function liveFilter() {
+            const q = document.getElementById('live-search').value.toLowerCase();
+            if (q.length > 0) {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                document.getElementById('tab-ledger').classList.add('active');
+            }
+            document.querySelectorAll('#ledger-table tbody tr').forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        function exportOverdueCSV() {
+            let csv = "Supplier,Overdue_Amount_INR\n";
+            fullSuppliers.forEach((s, i) => { csv += `"${s}",${allOverdueVals[i]}\n`; });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            link.download = "Sahyadri_Overdue_Audit_FY2026.csv";
+            link.click();
+        }
+
+        async function sendAuditQuery() {
+            const input = document.getElementById('query-box');
+            const btn = document.getElementById('run-btn');
+            const stream = document.getElementById('chat-stream');
+            const question = input.value.trim();
+            if (!question) return;
+
+            const uDiv = document.createElement('div');
+            uDiv.className = 'msg user';
+            uDiv.textContent = question;
+            stream.appendChild(uDiv);
+
+            input.value = '';
+            btn.disabled = true;
+
+            const bDiv = document.createElement('div');
+            bDiv.className = 'msg bot';
+            bDiv.innerHTML = '<em>Auditing supplier ledger...</em>';
+            stream.appendChild(bDiv);
+            stream.scrollTop = stream.scrollHeight;
+
+            try {
+                const res = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+                const data = await res.json();
+                if (data.answer) {
+                    bDiv.innerHTML = `
+                        ${marked.parse(data.answer)}
+                        <span class="route-pill">⚡ Route: ${data.route} • Source: test_supplier_invoices_100.pdf</span>
+                    `;
+                    // Append to Audit Logs
+                    const logRow = `<tr><td style="font-family:'JetBrains Mono',monospace;">${new Date().toLocaleTimeString()}</td><td>{{ stats.user }}</td><td>${question}</td><td>${data.route}</td></tr>`;
+                    document.getElementById('audit-log-body').insertAdjacentHTML('afterbegin', logRow);
+                } else {
+                    bDiv.innerHTML = `<span style="color:#fb7185;">Error: ${data.error}</span>`;
+                }
+            } catch (e) {
+                bDiv.innerHTML = `<span style="color:#fb7185;">Network Error: ${e}</span>`;
+            } finally {
+                btn.disabled = false;
+                stream.scrollTop = stream.scrollHeight;
+            }
+        }
+
+        // Fill Supplier Accounts & Category Summary Tables
+        const supBody = document.getElementById('sup-rank-body');
+        fullSuppliers.forEach((s, i) => {
+            supBody.innerHTML += `<tr><td>#${i+1}</td><td><strong>${s}</strong></td><td style="font-family:'JetBrains Mono',monospace; color:#fb7185;">₹${allOverdueVals[i].toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr>`;
+        });
+
+        const catBody = document.getElementById('cat-summary-body');
+        categories.forEach((c, i) => {
+            catBody.innerHTML += `<tr><td><strong>${c}</strong></td><td style="font-family:'JetBrains Mono',monospace; color:#38bdf8;">₹${categoryVals[i].toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr>`;
+        });
+
+        // Custom Plugin to Draw Exact ₹ Labels at the End of Every Bar (Just like the screenshot)
+        const barValueLabels = {
+            id: 'barValueLabels',
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+                ctx.save();
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.textBaseline = 'middle';
+                chart.getDatasetMeta(0).data.forEach((bar, idx) => {
+                    const val = chart.data.datasets[0].data[idx];
+                    ctx.fillText('₹' + val.toLocaleString('en-IN'), bar.x + 6, bar.y);
+                });
+                ctx.restore();
+            }
+        };
+
+        // Horizontal Indigo-to-Cyan Gradient Bar Chart
+        const barCtx = document.getElementById('overdueGradientChart').getContext('2d');
+        const barGrad = barCtx.createLinearGradient(0, 0, 320, 0);
+        barGrad.addColorStop(0, '#6366f1');
+        barGrad.addColorStop(1, '#38bdf8');
+
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: shortSuppliers.slice(0, 4),
+                datasets: [{
+                    label: 'Overdue (INR)',
+                    data: topOverdueVals.slice(0, 4),
+                    backgroundColor: barGrad,
+                    borderRadius: 6
+                }]
+            },
+            plugins: [barValueLabels],
+            options: {
+                indexAxis: 'y',
+                layout: { padding: { right: 75 } },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#8b9bb4', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    y: { ticks: { color: '#e2e8f0', font: { size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+
+        // Category Ring Chart
+        new Chart(document.getElementById('categoryRingChart'), {
+            type: 'doughnut',
+            data: {
+                labels: categories,
+                datasets: [{
+                    data: categoryVals,
+                    backgroundColor: ['#38bdf8', '#8b5cf6', '#f43f5e', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '64%',
+                plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } }
+            }
+        });
+    </script>
+</body>
+</html>
